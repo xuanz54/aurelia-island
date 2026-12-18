@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071418" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%230b1d20'/%3E%3Ccircle cx='24' cy='24' r='19' fill='none' stroke='%23e8c68b' stroke-opacity='.45'/%3E%3Cpath d='M24 8 31 24l-7 16-7-16 7-16Z' fill='%23e8c68b'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%230b1d20'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="AURELIA · 潮汐屿 — 用 Three.js 手工生成的一座会呼吸的 3D 海岛。昼夜循环、六个机位、程序化海浪与海鸥环境声。"
+    />
+    <title>AURELIA · 潮汐屿</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="可交互的 3D 海岛场景"></canvas>
+
+    <div class="screen-vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="inner-frame" aria-hidden="true"></div>
+
+    <!-- ------------------------------- top bar ------------------------------- -->
+    <header class="topbar ui-layer">
+      <a class="brand" href="#" aria-label="AURELIA 潮汐屿" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="18.5" stroke="currentColor" stroke-opacity=".42" />
+            <circle cx="24" cy="24" r="12" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="1.2 4" />
+            <path d="M24 5.5v8M24 34.5v8M5.5 24h8M34.5 24h8" stroke="currentColor" stroke-linecap="round" stroke-opacity=".75" />
+            <path d="M24 14.5 28 24l-4 9.5L20 24l4-9.5Z" fill="currentColor" fill-opacity=".82" />
+            <circle cx="24" cy="24" r="2.2" fill="#0d1e20" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">AURELIA</span>
+          <span class="brand-sub">潮汐屿 · 一座会呼吸的岛</span>
+        </span>
+      </a>
+
+      <div class="top-actions">
+        <button class="sound-btn glass" id="soundBtn" aria-pressed="false" aria-label="开启海岛环境声">
+          <span class="sound-glyph" aria-hidden="true">
+            <svg class="glyph-speaker" viewBox="0 0 24 24" fill="none">
+              <path d="M4 9.2h3.2L12 5.4v13.2L7.2 14.8H4V9.2Z" stroke="currentColor" stroke-linejoin="round" />
+              <path d="M15.5 8.2c1.1 1 1.7 2.3 1.7 3.8s-.6 2.8-1.7 3.8M18.4 5.8c1.7 1.7 2.6 3.8 2.6 6.2s-.9 4.5-2.6 6.2" stroke="currentColor" stroke-linecap="round" />
+            </svg>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </span>
+          <span class="sound-copy">
+            <span class="sound-title">环境声</span>
+            <span class="sound-state" id="soundState">点击开启</span>
+          </span>
+        </button>
+
+        <button class="icon-btn glass" id="mixBtn" aria-label="调节环境声音量" aria-expanded="false" title="环境声混音">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h7M15 7h5M4 17h4M12 17h8" stroke="currentColor" stroke-linecap="round" />
+            <circle cx="13" cy="7" r="2.1" stroke="currentColor" />
+            <circle cx="10" cy="17" r="2.1" stroke="currentColor" />
+          </svg>
+        </button>
+
+        <button class="icon-btn glass" id="immerseBtn" aria-label="进入沉浸模式" title="沉浸模式 (H)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3.6 12s3-5.2 8.4-5.2 8.4 5.2 8.4 5.2-3 5.2-8.4 5.2S3.6 12 3.6 12Z" stroke="currentColor" stroke-linejoin="round" />
+            <circle cx="12" cy="12" r="2.5" stroke="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ------------------------------- sound mixer ------------------------------- -->
+    <aside class="sound-panel glass-strong ui-layer" id="soundPanel" aria-hidden="true" aria-label="环境声混音器">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">ISLAND AMBIENCE</span>
+          <h2>海岛环境声</h2>
+        </div>
+        <button class="panel-close" id="closeMixBtn" aria-label="关闭混音器">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="panel-lead">由 Web Audio 实时合成，没有加载任何音频文件。</p>
+      <div class="mix-row">
+        <span class="mix-name"><i class="mix-dot ocean"></i>海浪</span>
+        <input id="oceanVol" class="mini-range" type="range" min="0" max="100" value="78" aria-label="海浪音量" />
+        <span class="mix-value" id="oceanVal">78</span>
+      </div>
+      <div class="mix-row">
+        <span class="mix-name"><i class="mix-dot gull"></i>海鸥</span>
+        <input id="gullVol" class="mini-range" type="range" min="0" max="100" value="60" aria-label="海鸥音量" />
+        <span class="mix-value" id="gullVal">60</span>
+      </div>
+      <div class="mix-row">
+        <span class="mix-name"><i class="mix-dot night"></i>夜虫</span>
+        <input id="cricketVol" class="mini-range" type="range" min="0" max="100" value="35" aria-label="夜虫音量" />
+        <span class="mix-value" id="cricketVal">35</span>
+      </div>
+      <div class="panel-foot">
+        <span class="sound-status"><i></i><span id="panelStatus">环境声未开启</span></span>
+        <button class="panel-enable" id="panelToggle">开启</button>
+      </div>
+      <p class="panel-note">建议佩戴耳机 · 海鸥只在白天活动</p>
+    </aside>
+
+    <!-- ------------------------------- view caption ------------------------------- -->
+    <footer class="bottom-ui ui-layer">
+      <section class="view-caption" aria-live="polite">
+        <div class="view-index"><span>CAMERA</span><b id="viewNum">01</b><span>/ 06</span></div>
+        <h1 id="viewTitle">全岛鸟瞰</h1>
+        <div class="view-en" id="viewEn">ISLAND OVERLOOK</div>
+        <p class="view-desc" id="viewDesc">一整座岛摊开在脚下，风从七座海湾之间穿过。</p>
+      </section>
+
+      <div class="dock-wrap">
+        <nav class="camera-dock glass" id="cameraDock" aria-label="机位选择">
+          <button class="cam-btn is-active" data-index="0" aria-pressed="true">
+            <span class="cam-num">01</span><span class="cam-zh">全岛鸟瞰</span><span class="cam-en">OVERLOOK</span>
+          </button>
+          <button class="cam-btn" data-index="1" aria-pressed="false">
+            <span class="cam-num">02</span><span class="cam-zh">灯塔岬角</span><span class="cam-en">LIGHTHOUSE</span>
+          </button>
+          <button class="cam-btn" data-index="2" aria-pressed="false">
+            <span class="cam-num">03</span><span class="cam-zh">月牙湾</span><span class="cam-en">COVE</span>
+          </button>
+          <button class="cam-btn" data-index="3" aria-pressed="false">
+            <span class="cam-num">04</span><span class="cam-zh">栈桥码头</span><span class="cam-en">THE JETTY</span>
+          </button>
+          <button class="cam-btn" data-index="4" aria-pressed="false">
+            <span class="cam-num">05</span><span class="cam-zh">棕榈秘径</span><span class="cam-en">PALM GROVE</span>
+          </button>
+          <button class="cam-btn" data-index="5" aria-pressed="false">
+            <span class="cam-num">06</span><span class="cam-zh">星空营地</span><span class="cam-en">STARLIT CAMP</span>
+          </button>
+        </nav>
+        <p class="dock-hint">拖拽环绕 · 滚轮缩放 · <b>1–6</b> 切换机位</p>
+      </div>
+
+      <section class="time-panel glass" aria-label="昼夜时间控制">
+        <div class="time-head">
+          <div class="clock-wrap">
+            <div class="phase-glyph" id="phaseGlyph" aria-hidden="true">
+              <svg class="glyph-sun" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" />
+                <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-linecap="round" />
+              </svg>
+              <svg class="glyph-moon" viewBox="0 0 24 24" fill="none">
+                <path d="M19.7 14.7A8.1 8.1 0 0 1 9.3 4.3a8.2 8.2 0 1 0 10.4 10.4Z" stroke="currentColor" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="clock-copy">
+              <div class="clock" id="clock">17:20</div>
+              <div class="phase"><span id="phaseZh">黄金时刻</span><span id="phaseEn">GOLDEN HOUR</span></div>
+            </div>
+          </div>
+          <div class="time-actions">
+            <button class="round-btn" id="playBtn" aria-label="暂停昼夜循环" title="播放 / 暂停 (Space)">
+              <svg class="icon-play" viewBox="0 0 20 20" fill="none"><path d="m7 4.5 8 5.5-8 5.5v-11Z" fill="currentColor" /></svg>
+              <svg class="icon-pause" viewBox="0 0 20 20" fill="none"><path d="M6.2 4.5v11M13.8 4.5v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+            </button>
+            <button class="speed-pill" id="speedBtn" aria-label="调整昼夜流速" title="昼夜流速">1×</button>
+          </div>
+        </div>
+        <div class="timeline">
+          <input id="timeSlider" type="range" min="0" max="24" step="0.01" value="17.33" aria-label="一天中的时间" />
+          <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+        <div class="time-foot">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="cycleState">昼夜自动巡航中</span>
+          <span class="time-hint">拖动时间轴探索</span>
+        </div>
+      </section>
+    </footer>
+
+    <button class="restore-ui glass" id="restoreUi" aria-label="显示界面">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3.6 12s3-5.2 8.4-5.2 8.4 5.2 8.4 5.2-3 5.2-8.4 5.2S3.6 12 3.6 12Z" stroke="currentColor" stroke-linejoin="round" /><circle cx="12" cy="12" r="2.5" stroke="currentColor" /></svg>
+      显示界面
+    </button>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"><i></i><span id="toastText"></span></div>
+
+    <!-- ------------------------------- loader ------------------------------- -->
+    <div class="loader" id="loader">
+      <div class="loader-noise" aria-hidden="true"></div>
+      <div class="loader-inner">
+        <div class="loader-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="25" stroke="currentColor" stroke-opacity=".38" />
+            <circle cx="32" cy="32" r="17" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="1.4 5" />
+            <path d="M32 5v9M32 50v9M5 32h9M50 32h9" stroke="currentColor" stroke-linecap="round" stroke-opacity=".6" />
+            <path d="M32 17 38 32l-6 15-6-15 6-15Z" fill="currentColor" fill-opacity=".85" />
+            <circle cx="32" cy="32" r="2.8" fill="#0b1b1e" />
+          </svg>
+        </div>
+        <div class="loader-eyebrow">A HAND-BUILT ISLAND</div>
+        <h1 class="loader-title">AURELIA</h1>
+        <p class="loader-sub">潮 汐 屿</p>
+        <div class="loader-track"><span id="loadBar"></span></div>
+        <div class="loader-status"><span id="loadText">正在唤醒潮汐与风</span><span id="loadPct">0%</span></div>
+        <div class="loader-meta"><span>THREE.JS</span><span>PROCEDURAL WORLD</span><span>24H CYCLE</span></div>
+      </div>
+    </div>
+
+    <noscript>这座海岛需要启用 JavaScript 才能进入。</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "aurelia-island",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AURELIA · 潮汐屿 — a hand-crafted procedural 3D island in Three.js",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}
