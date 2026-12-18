@@ -1,6 +1,7 @@
 {
   "name": "aurelia-island",
   "private": true,
+  "license": "MIT",
   "version": "1.0.0",
   "type": "module",
   "description": "AURELIA · 潮汐屿 — a hand-crafted procedural 3D island in Three.js",

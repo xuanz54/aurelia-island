@@ -1,5 +1,7 @@
 # AURELIA · 潮汐屿
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-e8c68b.svg)](LICENSE)
+
 一座用 Three.js 手工生成的 3D 海岛。没有模型文件、没有贴图、没有音频素材 —— 山脊、沙滩、泻湖、灯塔、村落、栈桥、棕榈、银河、海浪与海鸥声，全部由代码在浏览器里实时生成。
 
 **在线试玩：<https://xuanz54.github.io/aurelia-island/>**
@@ -81,6 +83,7 @@ npm run preview  # http://127.0.0.1:4173 本地预览生产构建
 ```
 ├─ index.html                 页面骨架、全部界面 DOM 与内联 SVG 图标
 ├─ vite.config.js             相对路径 base + 构建输出到 docs/
+├─ LICENSE                    MIT License
 ├─ public/
 │  └─ .nojekyll               GitHub Pages 跳过 Jekyll（随构建复制到 docs/）
 ├─ docs/                      npm run build 产物，GitHub Pages 直接托管
@@ -143,3 +146,7 @@ npm run preview  # http://127.0.0.1:4173 本地预览生产构建
 - 原生 JavaScript（ES Modules）与手写 CSS，无 UI 框架
 - 字体：[Fontsource](https://fontsource.org/) 打包的 Cormorant Garamond、Manrope
 - 部署：GitHub Pages（`main` 分支 `/docs`）
+
+## 许可
+
+本项目采用 [MIT License](LICENSE) 开源，Copyright © 2026 xuanz54。
