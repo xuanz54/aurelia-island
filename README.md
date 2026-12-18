@@ -81,10 +81,8 @@ npm run preview  # http://127.0.0.1:4173 本地预览生产构建
 ```
 ├─ index.html                 页面骨架、全部界面 DOM 与内联 SVG 图标
 ├─ vite.config.js             相对路径 base + 构建输出到 docs/
-├─ public/                    静态资源，随构建原样复制到 docs/
-│  ├─ .nojekyll               GitHub Pages 跳过 Jekyll
-│  ├─ favicon.ico 等          站点图标（与 xuanz54.github.io 同款头像 favicon）
-│  └─ site.webmanifest        PWA 清单（图标、主题色、启动地址）
+├─ public/
+│  └─ .nojekyll               GitHub Pages 跳过 Jekyll（随构建复制到 docs/）
 ├─ docs/                      npm run build 产物，GitHub Pages 直接托管
 ├─ screenshots/               README 使用的实机截图
 ├─ src/
